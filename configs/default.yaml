@@ -1,0 +1,60 @@
+# AI 短视频生成与评估工作流 — 默认配置
+
+project:
+  default_duration: 15
+  default_aspect_ratio: "9:16"
+  output_language: zh
+
+storyboard:
+  shot_count: 5
+  # 镜头时间分配（秒）
+  shot_distribution:
+    - [0, 2]    # 视觉钩子
+    - [2, 5]    # 产品首次展示
+    - [5, 8]    # 核心卖点演示
+    - [8, 12]   # 使用场景或效果
+    - [12, 15]  # 品牌收束和CTA
+
+evaluation:
+  weights:
+    brand_consistency: 20
+    product_fidelity: 25
+    motion_naturalness: 20
+    selling_point_clarity: 20
+    promotion_safety: 15
+
+recommendation:
+  weights:
+    brand_consistency: 0.20
+    product_fidelity: 0.25
+    motion_naturalness: 0.20
+    selling_point_clarity: 0.20
+    promotion_safety: 0.15
+  cost_penalty: 0.05
+  failure_penalty: 0.10
+  tie_threshold: 3.0   # 分数差距小于此值时建议人工复核
+
+media:
+  video_codec: libx264
+  audio_codec: aac
+  output_format: mp4
+  crf: 23
+  bitrate: 2M
+  fps: 30
+  image_quality_jpeg: 85
+  image_quality_webp: 80
+  resize_strategy: fit  # fit, fill, crop
+
+output:
+  formats:
+    - json
+    - csv
+    - md
+    - html
+  dirs:
+    storyboards: storyboards
+    prompts: prompts
+    results: results
+    media: media
+    reports: reports
+    experiments: experiments

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}实验对比 — AI 短视频工作流{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1.5rem">🔬 实验对比</h1>
+
+<div class="card">
+  <div class="card-header">实验参数</div>
+  <form id="compareForm">
+    <div class="grid grid-2">
+      <div class="form-group"><label>产品名称</label><input name="product_name" value="澄光修护精华"></div>
+      <div class="form-group"><label>视觉风格</label><input name="visual_style" value="高级感,极简,动态运镜"></div>
+      <div class="form-group"><label>核心卖点</label><input name="selling_points" value="轻盈易吸收,使用后肌肤呈现水润光泽,适合夜间护肤流程"></div>
+      <div class="form-group">
+        <label>平台</label>
+        <select name="platform"><option value="douyin">抖音</option></select>
+      </div>
+    </div>
+    <p style="font-size:0.85rem;color:var(--c-muted);margin-bottom:1rem">
+      对比方案: A-动态运镜 · B-静态特写 · C-环绕展示
+    </p>
+    <button type="submit" class="btn">🔬 执行对比</button>
+  </form>
+</div>
+
+<div id="loading" style="display:none;text-align:center;padding:2rem"><div class="spinner"></div><p style="color:var(--c-muted)">对比中...</p></div>
+
+<div id="results" style="display:none">
+  <div class="card" style="margin-top:1rem">
+    <div class="card-header">推荐 <span id="recName" style="color:var(--c-accent)"></span></div>
+    <p id="recReason" style="font-size:0.9rem;color:var(--c-muted)"></p>
+  </div>
+  <div class="card">
+    <div class="card-header">排名</div>
+    <table id="rankTable"><thead><tr><th>#</th><th>方案</th><th>推荐分</th><th>品牌</th><th>产品</th><th>运动</th><th>卖点</th><th>安全</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div id="prosCons"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('compareForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  const resp = await fetch('/api/compare', { method: 'POST', body: new FormData(e.target) });
+  const data = await resp.json();
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+
+  document.getElementById('recName').textContent = data.recommended;
+  document.getElementById('recReason').textContent = data.reasoning;
+
+  let rows = '';
+  data.rankings.forEach(r => {
+    rows += `<tr><td>${r.rank}</td><td><strong>${r.name}</strong></td><td>${r.score.toFixed(1)}</td>
+      <td>${r.brand.toFixed(0)}</td><td>${r.product.toFixed(0)}</td><td>${r.motion.toFixed(0)}</td><td>${r.selling.toFixed(0)}</td><td>${r.safety.toFixed(0)}</td></tr>`;
+  });
+  document.querySelector('#rankTable tbody').innerHTML = rows;
+
+  let pcHtml = '';
+  data.rankings.forEach(r => {
+    pcHtml += `<div class="card"><div class="card-header">${r.name}</div>`;
+    if (r.pros.length) pcHtml += r.pros.map(p => `<div class="badge badge-green" style="margin:2px">✓ ${p}</div>`).join(' ');
+    if (r.cons.length) pcHtml += r.cons.map(c => `<div class="badge badge-red" style="margin:2px">✗ ${c}</div>`).join(' ');
+    pcHtml += '</div>';
+  });
+  document.getElementById('prosCons').innerHTML = pcHtml;
+  document.getElementById('results').scrollIntoView({behavior:'smooth'});
+});
+</script>
+{% endblock %}

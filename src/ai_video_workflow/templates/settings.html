@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}API 配置 — AI 短视频提示词工作流{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:0.5rem">⚙️ API 配置</h1>
+<p style="color:var(--c-muted);margin-bottom:1.5rem">配置 DeepSeek API（兼容 OpenAI 格式）。保存后立即生效。</p>
+
+<div class="card" style="max-width:600px">
+  <div class="card-header">🤖 大模型 API</div>
+  <form id="llmForm">
+    <div class="form-group">
+      <label>API Key</label>
+      <div style="display:flex;gap:0.5rem">
+        <input id="llm_api_key" placeholder="sk-..." style="flex:1" type="password">
+        <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('llm_api_key').type=document.getElementById('llm_api_key').type==='password'?'text':'password'">👁</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>API Base URL</label>
+      <input id="llm_api_base" placeholder="https://api.deepseek.com">
+      <div style="font-size:0.75rem;color:var(--c-muted);margin-top:0.2rem">
+        常用: DeepSeek: <code>https://api.deepseek.com</code> · OpenAI: <code>https://api.openai.com/v1</code>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Model</label>
+      <input id="llm_model" placeholder="deepseek-chat">
+      <div style="font-size:0.75rem;color:var(--c-muted);margin-top:0.2rem">
+        常用: <code>deepseek-chat</code> · <code>deepseek-reasoner</code> · <code>gpt-4o</code>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.5rem">
+      <button type="submit" class="btn">💾 保存</button>
+      <button type="button" class="btn btn-outline" onclick="testConn()">🔌 测试连接</button>
+      <span id="status" style="font-size:0.85rem;align-self:center"></span>
+    </div>
+  </form>
+</div>
+
+<div style="margin-top:1rem;font-size:0.8rem;color:var(--c-muted)">
+  <strong>获取 DeepSeek API Key:</strong> <a href="https://platform.deepseek.com/api_keys" target="_blank">platform.deepseek.com/api_keys</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+fetch('/api/settings').then(r=>r.json()).then(d => {
+  if (d.llm_has_key) document.getElementById('llm_api_key').value = '***KEEP***';
+  if (d.llm_api_base) document.getElementById('llm_api_base').value = d.llm_api_base;
+  if (d.llm_model) document.getElementById('llm_model').value = d.llm_model;
+});
+
+document.getElementById('llmForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const st = document.getElementById('status');
+  st.innerHTML = '<span class="spinner" style="width:12px;height:12px"></span>';
+  const fd = new FormData();
+  fd.set('llm_api_key', document.getElementById('llm_api_key').value.trim());
+  fd.set('llm_api_base', document.getElementById('llm_api_base').value.trim());
+  fd.set('llm_model', document.getElementById('llm_model').value.trim());
+  const r = await fetch('/api/settings', {method:'POST', body:fd}).then(r=>r.json());
+  st.innerHTML = r.success ? '<span style="color:#10b981">✅ '+r.message+'</span>' : '<span style="color:var(--c-red)">❌ '+r.message+'</span>';
+  if (r.success && document.getElementById('llm_api_key').value !== '***KEEP***') {
+    document.getElementById('llm_api_key').value = '***KEEP***';
+  }
+});
+
+async function testConn() {
+  const st = document.getElementById('status');
+  st.innerHTML = '<span class="spinner" style="width:12px;height:12px"></span> 测试中...';
+  try {
+    const r = await fetch('/api/llm/test', {method:'POST', body:new FormData()}).then(r=>r.json());
+    st.innerHTML = r.success ? `<span style="color:#10b981">✅ ${r.model} · ${r.latency_ms}ms</span>` : `<span style="color:var(--c-red)">❌ ${r.message}</span>`;
+  } catch(e) { st.innerHTML = `<span style="color:var(--c-red)">❌ ${e}</span>`; }
+}
+</script>
+{% endblock %}

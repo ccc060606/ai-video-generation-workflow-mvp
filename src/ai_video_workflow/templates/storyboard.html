@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+{% block title %}分镜生成 — AI 短视频提示词工作流{% endblock %}
+{% block head %}
+<style>
+.jump-btn { display:inline-block; padding:6px 14px; border-radius:6px; text-decoration:none; font-size:0.85rem; font-weight:600; margin:2px; }
+.jump-kling { background:#7c3aed; color:#fff; }
+.jump-jimeng { background:#f97316; color:#fff; }
+.jump-kling:hover { background:#6d28d9; }
+.jump-jimeng:hover { background:#ea580c; }
+.result-card { padding:0.75rem; margin-bottom:0.5rem; cursor:pointer; border:1px solid var(--c-border); border-radius:8px; transition:all 0.15s; }
+.result-card:hover { border-color:var(--c-accent); background:rgba(99,102,241,0.04); }
+.result-card.selected { border-color:var(--c-accent); background:rgba(99,102,241,0.06); }
+.quick-badge { display:inline-block; padding:3px 10px; border-radius:9999px; font-size:0.78rem; cursor:pointer; margin:2px; transition:all 0.15s; border:1px solid var(--c-border); color:var(--c-text); background:var(--c-bg); }
+.quick-badge:hover { border-color:var(--c-accent); color:var(--c-accent); background:rgba(99,102,241,0.06); }
+</style>
+{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:0.5rem">📋 分镜 & 提示词生成</h1>
+<p style="color:var(--c-muted);margin-bottom:1.5rem">搜索产品 → 自动填表 → 一键生成分镜 → 跳转可灵/即梦</p>
+
+<div class="grid grid-2" style="margin-bottom:1rem">
+  <!-- 左侧：搜索 + 快速选择 -->
+  <div class="card">
+    <div class="card-header">🔍 AI 搜索 <span style="font-weight:normal;color:var(--c-muted);font-size:0.75rem">支持品牌名/产品名</span></div>
+    <div style="display:flex;gap:0.5rem">
+      <input id="searchQuery" placeholder="输入品牌名查全系列，或具体产品名..." style="flex:1" autocomplete="off"
+             onkeydown="if(event.key==='Enter')searchProduct()">
+      <button class="btn" onclick="searchProduct()">搜索</button>
+    </div>
+    <div id="searchStatus" style="margin-top:0.5rem;font-size:0.85rem;color:var(--c-muted)"></div>
+
+    <!-- 快速选择 -->
+    <div style="margin-top:1rem">
+      <div style="font-weight:600;font-size:0.9rem;margin-bottom:0.5rem">📦 快速选择 <span style="font-weight:normal;color:var(--c-muted);font-size:0.75rem">点击即填</span></div>
+      <div id="categoryList" style="max-height:260px;overflow-y:auto">
+        <div style="text-align:center;color:var(--c-muted);padding:0.5rem"><div class="spinner" style="width:16px;height:16px"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧：搜索结果 -->
+  <div class="card">
+    <div class="card-header">📋 搜索结果 <span id="resultCount" style="font-weight:normal;color:var(--c-muted);font-size:0.8rem"></span></div>
+    <div id="searchResults" style="max-height:420px;overflow-y:auto">
+      <div style="text-align:center;color:var(--c-muted);padding:2rem;font-size:0.9rem">🔍 在左侧搜索品牌或产品名<br><span style="font-size:0.8rem">或从下方快速选择中点击</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 表单 -->
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header">产品信息 <span id="formSource" style="font-weight:normal;font-size:0.75rem;color:var(--c-green)"></span></div>
+    <form id="storyboardForm">
+      <div class="grid grid-2">
+        <div class="form-group"><label>产品名称 *</label><input name="product_name" id="f_product_name" required placeholder="如：欧莱雅紫熨斗眼霜 30ml" oninput="autoSave()"></div>
+        <div class="form-group"><label>类别</label><input name="category" id="f_category" placeholder="护肤品 / 数码..." oninput="autoSave()"></div>
+      </div>
+      <div class="form-group"><label>规格容量</label><input name="spec" id="f_spec" placeholder="30ml / 50ml / 100g..."></div>
+      <div class="form-group"><label>产品外观</label><textarea name="product_description" id="f_product_description" placeholder="瓶身设计、颜色、材质..." oninput="autoSave()"></textarea></div>
+      <div class="form-group"><label>目标人群</label><input name="target_audience" id="f_target_audience" placeholder="25-35岁女性,熬夜党..." oninput="autoSave()"></div>
+      <div class="form-group"><label>核心卖点</label><input name="selling_points" id="f_selling_points" placeholder="淡斑美白,抑制黑色素,温和不刺激..." oninput="autoSave()"></div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>发布平台</label><select name="platform" id="f_platform"><option value="douyin">抖音</option><option value="kuaishou">快手</option><option value="xiaohongshu">小红书</option><option value="shipinhao">视频号</option><option value="bilibili">B站</option></select></div>
+        <div class="form-group"><label>时长(秒)</label><input name="duration" type="number" value="15"></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>画幅</label><select name="aspect_ratio"><option value="9:16">9:16 竖屏</option><option value="16:9">16:9</option><option value="1:1">1:1</option></select></div>
+        <div class="form-group"><label>视觉风格</label><input name="visual_style" id="f_visual_style" value="高级感,极简,动态运镜" oninput="autoSave()">
+          <div id="styleSuggest" style="font-size:0.75rem;margin-top:0.25rem"></div></div>
+      </div>
+      <button type="submit" class="btn" id="generateBtn" style="font-size:1rem;padding:10px 24px">🎬 生成分镜 & 提示词</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">品牌 & 合规</div>
+    <div class="form-group"><label>品牌关键词</label><input name="brand_keywords" id="f_brand_keywords" form="storyboardForm" placeholder="科技护肤,温和,水润..." oninput="autoSave()"></div>
+    <div class="form-group"><label>品牌色 HEX</label><input name="brand_colors" id="f_brand_colors" form="storyboardForm" placeholder="#E9E2D2,#C7B9A5" oninput="autoSave()"></div>
+    <div class="form-group"><label>必选元素</label><input name="required_elements" value="产品瓶身完整展示,品牌名称,核心卖点字幕" form="storyboardForm"></div>
+    <div class="form-group"><label>禁止元素</label><input name="forbidden_elements" id="f_forbidden_elements" value="医疗场景,治疗承诺" form="storyboardForm"></div>
+    <div class="form-group"><label>免责声明</label><input name="required_disclaimer" id="f_required_disclaimer" value="实际体验因人而异" form="storyboardForm"></div>
+    <div class="form-group"><label>规避风险词</label><input name="risk_keywords" id="f_risk_keywords" value="根治,永久,100%有效" form="storyboardForm"></div>
+  </div>
+</div>
+
+<div id="loading" style="display:none;text-align:center;padding:2rem"><div class="spinner"></div><p>AI 生成中...</p></div>
+<div id="results" style="display:none"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentShots = [];
+
+// === 页面加载：恢复上次产品 ===
+fetch('/api/product/current').then(r=>r.json()).then(d => {
+  if (d.product && d.product.product_name) fillProduct(d.product);
+});
+
+// === 快速选择（扩充产品库） ===
+const QUICK_PRODUCTS = [
+  // 护肤品
+  {name:"珀莱雅双抗精华 30ml", brand:"珀莱雅", category:"护肤品", selling_points:"抗糖抗氧化,提亮肤色,改善暗沉", brand_keywords:"科学护肤,年轻,活力", brand_colors:"#FF6B35,#FF8C42", suggested_visual:"科技感,活力", forbidden:"医疗场景,治疗承诺", disclaimer:"实际效果因人而异", risks:"根治,永久,100%有效"},
+  {name:"雅诗兰黛小棕瓶 50ml", brand:"雅诗兰黛", category:"护肤品", selling_points:"夜间修护,淡化细纹,提亮肤色", brand_keywords:"奢华,经典,专业", brand_colors:"#4A2C2A,#C9A96E", suggested_visual:"高级感,奢华", forbidden:"医疗场景,治疗承诺", disclaimer:"实际效果因人而异", risks:"根治,永久,100%有效"},
+  {name:"兰蔻小黑瓶精华 50ml", brand:"兰蔻", category:"护肤品", selling_points:"肌底修护,强韧屏障,细腻肤质", brand_keywords:"法式优雅,科技护肤,高端", brand_colors:"#1A1A1A,#D4A574", suggested_visual:"高级感,法式优雅", forbidden:"医疗场景,治疗承诺", disclaimer:"实际效果因人而异", risks:"根治,永久,特效"},
+  {name:"SK-II 神仙水 230ml", brand:"SK-II", category:"护肤品", selling_points:"PITERA酵素,改善肤质,晶莹剔透", brand_keywords:"奢华,日本科技,经典", brand_colors:"#C41E3A,#F5F0E8", suggested_visual:"高级感,通透,日系", forbidden:"医疗场景,治疗承诺", disclaimer:"实际效果因人而异", risks:"根治,永久,100%"},
+  {name:"赫莲娜黑绷带面霜 50ml", brand:"赫莲娜", category:"护肤品", selling_points:"玻色因PRO,修护抗老,紧致提升", brand_keywords:"奢华,科技,贵妇", brand_colors:"#1A1A1A,#C9A96E", suggested_visual:"高级感,奢华,科技感", forbidden:"医疗场景,治疗承诺", disclaimer:"实际效果因人而异", risks:"根治,永久,返老还童"},
+  {name:"科颜氏高保湿面霜 50ml", brand:"科颜氏", category:"护肤品", selling_points:"深层保湿,修护屏障,温和不刺激", brand_keywords:"专业,温和,药房背景", brand_colors:"#FFFFFF,#2D5A3D", suggested_visual:"简约,专业,清爽", forbidden:"医疗场景,治疗承诺", disclaimer:"实际效果因人而异", risks:"根治,永久"},
+  {name:"Olay 小白瓶精华 40ml", brand:"Olay", category:"护肤品", selling_points:"烟酰胺美白,淡斑祛黄,平价高效", brand_keywords:"科学护肤,高性价比,有效", brand_colors:"#FFFFFF,#E31837", suggested_visual:"简约,明亮,科技感", forbidden:"医疗场景,治疗承诺", disclaimer:"实际效果因人而异", risks:"根治,永久,特效"},
+  {name:"谷雨淡斑瓶精华 30ml", brand:"谷雨", category:"护肤品", selling_points:"淡斑美白,抑制黑色素,温和不刺激", brand_keywords:"东方草本,温和,科技护肤", brand_colors:"#F5F0E8,#C9A96E", suggested_visual:"高级感,柔和,东方美学", forbidden:"医疗场景,治疗承诺", disclaimer:"实际效果因人而异", risks:"根治,永久,100%有效,特效"},
+  // 美妆
+  {name:"花西子空气蜜粉", brand:"花西子", category:"美妆", selling_points:"轻薄透气,控油定妆,隐形毛孔", brand_keywords:"东方美学,国风,精致", brand_colors:"#D4A0A0,#F5E6E0", suggested_visual:"东方美学,国风,柔美", forbidden:"医疗场景,治疗承诺", disclaimer:"实际效果因人而异", risks:"根治,永久"},
+  {name:"完美日记小细跟口红", brand:"完美日记", category:"美妆", selling_points:"丝绒哑光,持久显色,高颜值包装", brand_keywords:"国货,潮流,年轻", brand_colors:"#C41E3A,#1A1A1A", suggested_visual:"时尚,潮流,年轻活力", forbidden:"医疗场景", disclaimer:"", risks:"最好,第一"},
+  // 数码
+  {name:"AirPods Pro 2", brand:"Apple", category:"数码", selling_points:"主动降噪,空间音频,通透模式", brand_keywords:"简约,创新,高端", brand_colors:"#FFFFFF,#F5F5F7", suggested_visual:"极简,科技感", forbidden:"虚假宣传", disclaimer:"", risks:"最好,第一,唯一"},
+  {name:"iPhone 16 Pro Max", brand:"Apple", category:"数码", selling_points:"A18 Pro芯片,钛金属,4800万像素", brand_keywords:"创新,高端,简约", brand_colors:"#837D76,#F5F5F7", suggested_visual:"极简,高端,科技感", forbidden:"虚假宣传", disclaimer:"", risks:"最好,第一,最强"},
+  {name:"戴森 V15 无绳吸尘器", brand:"戴森", category:"家电", selling_points:"激光探测微尘,强劲吸力,整机HEPA过滤", brand_keywords:"科技,高端,创新", brand_colors:"#FFD700,#1A1A1A", suggested_visual:"科技感,动态,专业", forbidden:"虚假宣传", disclaimer:"", risks:"最好,第一,100%"},
+  // 食品饮料
+  {name:"茅台 飞天53度 500ml", brand:"茅台", category:"酒类", selling_points:"酱香突出,优雅细腻,酒体醇厚", brand_keywords:"国酒,酱香,高端", brand_colors:"#C41E3A,#D4A574", suggested_visual:"高端,大气,中国风", forbidden:"过量饮酒,酒驾", disclaimer:"未成年人禁止饮酒,过量饮酒有害健康", risks:"最好喝,第一"},
+  {name:"三只松鼠 坚果礼盒", brand:"三只松鼠", category:"食品", selling_points:"精选大果,新鲜烘焙,健康零食", brand_keywords:"健康,年轻,互联网品牌", brand_colors:"#FF6B35,#FFD700", suggested_visual:"温暖,活泼,自然", forbidden:"虚假宣传", disclaimer:"", risks:"最好吃,第一"},
+  // 母婴
+  {name:"Babycare 纸尿裤 L码", brand:"Babycare", category:"母婴", selling_points:"超薄透气,弱酸亲肤,12小时干爽", brand_keywords:"安全,专业,高端母婴", brand_colors:"#E8D5B7,#A8D8EA", suggested_visual:"温暖,柔和,安全", forbidden:"医疗场景,治疗效果", disclaimer:"", risks:"最好,第一,100%防漏"},
+];
+
+function renderQuickSelect() {
+  let html = '<div style="margin-bottom:0.4rem;font-size:0.8rem;color:var(--c-muted)">🔥 热门产品</div>';
+  QUICK_PRODUCTS.forEach(p => {
+    html += `<span class="quick-badge" onclick="fillProduct(${JSON.stringify(p).replace(/"/g,'&quot;')})" title="${p.brand} — ${(p.selling_points||'').substring(0,60)}">${p.name}</span> `;
+  });
+  document.getElementById('categoryList').innerHTML = html;
+
+  // 风格模板
+  const styles = [
+    {name:"高级感+极简", styles:"高级感,极简", desc:"护肤/美妆/奢侈品"},
+    {name:"动态运镜+科技感", styles:"动态运镜,科技感", desc:"数码/3C"},
+    {name:"温暖+自然", styles:"温暖,自然", desc:"食品/家居/母婴"},
+    {name:"国风+东方美学", styles:"东方美学,柔和", desc:"国货/文创/茶品"},
+  ];
+  let stHtml = '风格: ';
+  styles.forEach(t => {
+    stHtml += `<span class="quick-badge" onclick="setVal('f_visual_style','${t.styles}')" title="${t.desc}" style="font-size:0.72rem">${t.name}</span> `;
+  });
+  document.getElementById('styleSuggest').innerHTML = stHtml;
+}
+renderQuickSelect();
+
+// === AI 搜索 ===
+async function searchProduct() {
+  const q = document.getElementById('searchQuery').value.trim();
+  if (!q) return;
+  const st = document.getElementById('searchStatus');
+  const div = document.getElementById('searchResults');
+  const cnt = document.getElementById('resultCount');
+  st.innerHTML = '<span class="spinner" style="width:12px;height:12px"></span> 搜索中...';
+  const fd = new FormData(); fd.set('query', q);
+  const r = await fetch('/api/product/search', {method:'POST', body:fd}).then(r=>r.json());
+  showResults(r);
+}
+
+function showResults(r) {
+  const st = document.getElementById('searchStatus');
+  const div = document.getElementById('searchResults');
+  const cnt = document.getElementById('resultCount');
+  if (!r.products || r.products.length === 0) {
+    st.textContent = r.suggestion || '未找到，尝试更短关键词或搜索品牌名';
+    cnt.textContent = '';
+    div.innerHTML = '<div style="text-align:center;color:var(--c-muted);padding:1rem;font-size:0.9rem">未找到相关产品</div>';
+    return;
+  }
+  st.textContent = '✅ 找到 ' + r.products.length + ' 个产品（点击填入表单）';
+  cnt.textContent = '(' + r.products.length + ' 个结果)';
+  div.innerHTML = r.products.map((p,i) => `
+    <div class="result-card ${i===0?'selected':''}" onclick="fillProduct(${JSON.stringify(p).replace(/"/g,'&quot;')})">
+      <strong>${p.name||p.product_name||'?'}</strong>
+      <span style="color:var(--c-muted);font-size:0.8rem;display:block">${p.brand||''} · ${p.category||''}${p.spec?' · '+p.spec:''}</span>
+      <div style="font-size:0.8rem;color:var(--c-muted);margin-top:0.2rem">${(p.selling_points||'').substring(0,100)}</div>
+    </div>`).join('');
+}
+
+// === 填表 + 全局记忆 ===
+function fillProduct(p) {
+  const name = p.name || p.product_name || '';
+  setVal('f_product_name', name);
+  setVal('f_category', p.category || '');
+  setVal('f_product_description', p.description || p.product_description || '');
+  setVal('f_target_audience', p.target_audience || '');
+  setVal('f_selling_points', p.selling_points || '');
+  setVal('f_brand_keywords', p.brand_keywords || '');
+  setVal('f_brand_colors', p.brand_colors || '');
+  setVal('f_visual_style', p.suggested_visual || p.visual_style || '高级感,极简');
+  setVal('f_spec', p.spec || '');
+  if (p.forbidden_elements || p.forbidden) setVal('f_forbidden_elements', p.forbidden_elements || p.forbidden || '');
+  if (p.required_disclaimer || p.disclaimer) setVal('f_required_disclaimer', p.required_disclaimer || p.disclaimer || '');
+  if (p.risk_keywords || p.risks) setVal('f_risk_keywords', p.risk_keywords || p.risks || '');
+
+  // 同步搜索栏
+  document.getElementById('searchQuery').value = name;
+  document.getElementById('formSource').textContent = '✅ ' + name;
+
+  // 高亮选中的搜索结果
+  document.querySelectorAll('.result-card').forEach(c => c.classList.remove('selected'));
+
+  saveToMemory();
+  window.scrollTo({top: document.getElementById('f_product_name').offsetTop-100, behavior:'smooth'});
+}
+
+function setVal(id, val) { if (val !== undefined && val !== null && val !== '未明确') document.getElementById(id).value = val; }
+
+// 自动保存（表单输入时防抖保存）
+let autoSaveTimer = null;
+function autoSave() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(saveToMemory, 600);
+}
+
+async function saveToMemory() {
+  const fd = new FormData(document.getElementById('storyboardForm'));
+  fd.set('product_name', document.getElementById('f_product_name').value);
+  await fetch('/api/product/current', {method:'POST', body:fd});
+}
+
+// === 生成分镜 ===
+document.getElementById('storyboardForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pn = document.getElementById('f_product_name').value.trim();
+  if (!pn) { alert('请先搜索并选择产品'); return; }
+  saveToMemory();
+  document.getElementById('loading').style.display='block';
+  document.getElementById('results').style.display='none';
+  document.getElementById('generateBtn').disabled=true;
+
+  const resp = await fetch('/api/storyboard/generate', {method:'POST', body:new FormData(e.target)});
+  const data = await resp.json();
+  document.getElementById('loading').style.display='none';
+  document.getElementById('results').style.display='block';
+  document.getElementById('generateBtn').disabled=false;
+  currentShots = data.shots;
+
+  const ev = data.evaluation;
+  const dims = [{n:'品牌',k:'brand_consistency'},{n:'产品',k:'product_fidelity'},{n:'运动',k:'motion_naturalness'},{n:'卖点',k:'selling_point_clarity'},{n:'安全',k:'promotion_safety'}];
+
+  const dimNames = ['品牌一致性','产品还原度','运动自然度','卖点清晰度','宣传安全性'];
+  const dimKeys = ['brand_consistency','product_fidelity','motion_naturalness','selling_point_clarity','promotion_safety'];
+
+  document.getElementById('results').innerHTML = `
+  <!-- 平台跳转 -->
+  <div class="card" style="margin-top:1.5rem;background:linear-gradient(135deg,#312e81,#4338ca);color:#fff">
+    <div class="card-header" style="color:#fff">🚀 跳转到视频生成平台</div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center">
+      <a href="https://www.klingai.com/" target="_blank" class="jump-btn jump-kling" rel="noopener">🎬 可灵 AI →</a>
+      <span style="font-size:0.8rem;opacity:0.7">复制提示词后粘贴到可灵</span>
+      <a href="https://jimeng.jianying.com/ai-tools/text-to-video/" target="_blank" class="jump-btn jump-jimeng" rel="noopener">🎥 即梦/剪映 →</a>
+      <span style="font-size:0.8rem;opacity:0.7">复制提示词后粘贴到即梦</span>
+      <button class="btn btn-sm" onclick="copyAllPrompts('kling')" style="margin-left:auto;background:#7c3aed">📋 复制全部可灵</button>
+      <button class="btn btn-sm" onclick="copyAllPrompts('jimeng')" style="background:#f97316">📋 复制全部即梦</button>
+      <button class="btn btn-sm btn-outline" onclick="exportPrompts()" style="color:#fff;border-color:rgba(255,255,255,0.3)">💾 导出</button>
+    </div>
+  </div>
+
+  <!-- 分镜 + 评估 并排 -->
+  <div class="grid grid-2" style="align-items:start">
+
+    <!-- 左：分镜镜头 -->
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">🎬 ${data.shots.length} 镜头分镜</div>
+        <div class="timeline">${data.shots.map(s=>`<div class="timeline-item"><div class="timeline-dot"></div><strong>${s.shot_id}</strong> <span style="color:var(--c-muted)">${s.start.toFixed(0)}-${s.end.toFixed(0)}s</span> · ${s.shot_size} · ${s.camera_movement}</div>`).join('')}</div>
+      </div>
+      ${data.shots.map((s,i)=>`
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">🔹 镜头${i+1}: ${s.shot_id} <span style="color:var(--c-muted);font-size:0.8rem">${s.start.toFixed(0)}-${s.end.toFixed(0)}s · ${s.shot_size} · ${s.camera_movement}</span></div>
+        <div style="margin:0.5rem 0"><strong>可灵 正向:</strong></div>
+        <div class="prompt-box"><span id="kp_${i}">${s.kling_positive}</span><button class="copy-btn" onclick="copySpan('kp_${i}')">复制</button></div>
+        <div style="margin:0.5rem 0"><strong>可灵 负面:</strong></div>
+        <div class="prompt-box"><span id="kn_${i}">${s.kling_negative}</span><button class="copy-btn" onclick="copySpan('kn_${i}')">复制</button></div>
+        <div style="margin:0.5rem 0"><strong>即梦 正向:</strong></div>
+        <div class="prompt-box"><span id="jp_${i}">${s.jimeng_positive}</span><button class="copy-btn" onclick="copySpan('jp_${i}')">复制</button></div>
+      </div>`).join('')}
+    </div>
+
+    <!-- 右：评估 -->
+    <div style="display:flex;flex-direction:column;gap:1rem;position:sticky;top:80px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">📊 评估结果 <span style="font-size:1.2rem;color:var(--c-accent);float:right">${ev.total_score.toFixed(1)} / 100</span></div>
+        <div class="grid grid-5" style="margin-bottom:1rem">${dims.map((d,i)=>`<div style="text-align:center"><div class="score-circle ${ev[d.k]>=80?'score-high':ev[d.k]>=60?'score-mid':'score-low'}">${ev[d.k].toFixed(0)}</div><div style="font-size:0.75rem;color:var(--c-muted)">${d.n}</div></div>`).join('')}</div>
+        ${dimKeys.map((k,i) => `
+        <div style="margin-bottom:0.75rem">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.2rem"><span>${dimNames[i]}</span><span style="color:var(--c-accent);font-weight:600">${ev[k].toFixed(0)}分</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${ev[k]}%;background:${ev[k]>=80?'var(--c-green)':ev[k]>=60?'var(--c-yellow)':'var(--c-red)'}"></div></div>
+        </div>`).join('')}
+        ${ev.problems && ev.problems.length ? `<div style="margin-top:0.75rem;font-size:0.8rem;color:var(--c-red)">⚠ ${ev.problems.join('；')}</div>` : ''}
+        ${ev.suggestions && ev.suggestions.length ? `<div style="margin-top:0.5rem;font-size:0.8rem;color:var(--c-blue)">💡 ${ev.suggestions.join('；')}</div>` : ''}
+        ${ev.requires_review ? '<div class="badge badge-yellow" style="margin-top:0.5rem">⚠ 需人工审核</div>' : '<div class="badge badge-green" style="margin-top:0.5rem">✓ 自动评估通过</div>'}
+      </div>
+    </div>
+
+  </div>
+  `;
+  document.getElementById('results').scrollIntoView({behavior:'smooth'});
+});
+
+function copySpan(id) { const el=document.getElementById(id); navigator.clipboard.writeText(el.textContent).then(()=>{const b=el.nextElementSibling;if(b){b.textContent='已复制!';setTimeout(()=>b.textContent='复制',1500);}}); }
+
+function copyAllPrompts(provider) {
+  const prefix = provider==='kling'?'kp_':'jp_';
+  const texts = [];
+  for (let i=0; i<currentShots.length; i++) { const el=document.getElementById(prefix+i); if(el) texts.push('【镜头'+(i+1)+'】\n'+el.textContent); }
+  navigator.clipboard.writeText(texts.join('\n\n')).then(()=>alert('✅ 已复制 '+texts.length+' 个提示词'));
+}
+
+function exportPrompts() {
+  const data = {product:document.getElementById('f_product_name').value, shots:[]};
+  currentShots.forEach((s,i)=>{data.shots.push({index:i,shot_id:s.shot_id,kling_positive:document.getElementById('kp_'+i)?.textContent||'',jimeng_positive:document.getElementById('jp_'+i)?.textContent||''});});
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(data.product||'prompts')+'_提示词.json'; a.click();
+}
+</script>
+{% endblock %}

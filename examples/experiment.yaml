@@ -1,0 +1,67 @@
+# 示例实验配置
+experiment_id: exp_serum_camera_compare
+project_id: serum_demo
+description: 对比不同运镜风格对澄光修护精华视频效果的影响
+
+brief:
+  project_id: serum_demo
+  product_name: 澄光修护精华
+  category: 护肤品
+  product_description: 透明磨砂玻璃瓶，银色滴管，淡金色精华液
+  target_audience:
+    - 25-35岁都市女性
+  selling_points:
+    - 轻盈易吸收
+    - 使用后肌肤呈现水润光泽
+    - 适合夜间护肤流程
+  platform: douyin
+  duration_seconds: 15
+  aspect_ratio: "9:16"
+  visual_style:
+    - 高级感
+    - 极简
+    - 动态运镜
+  brand_keywords:
+    - 克制
+    - 科技护肤
+    - 水润
+  brand_colors:
+    - "#E9E2D2"
+    - "#C7B9A5"
+  required_elements:
+    - 产品瓶身完整展示
+    - 品牌名称
+    - 核心卖点字幕
+  forbidden_elements:
+    - 医疗场景
+    - 治疗承诺
+  required_disclaimer:
+    - 实际体验因人而异
+  risk_keywords:
+    - 根治
+    - 永久
+    - 100%有效
+
+variants:
+  - name: 方案A-动态运镜
+    description: 使用推进和环绕运镜，增强动态感
+    camera_movement: 推进
+    movement_speed: medium
+    provider: mock
+  - name: 方案B-静态特写
+    description: 使用静态镜头和特写景别，强调产品质感
+    camera_movement: 静态
+    shot_size: 特写
+    provider: mock
+  - name: 方案C-混合运镜
+    description: 先横移再推进，增加节奏变化
+    camera_movement: 横移
+    movement_speed: slow
+    provider: mock
+
+evaluation_weights:
+  brand_consistency: 0.20
+  product_fidelity: 0.25
+  motion_naturalness: 0.20
+  selling_point_clarity: 0.20
+  promotion_safety: 0.15

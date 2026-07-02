@@ -1,0 +1,45 @@
+# AI 视频生成平台 Provider 配置
+providers:
+  manual:
+    name: 手动导入
+    type: manual
+    description: 导出提示词任务包，用户在平台上手动生成后导入结果
+    enabled: true
+
+  kling:
+    name: 可灵
+    type: kling
+    description: 可灵提示词导出与人工导入适配器（未接官方 API）
+    enabled: false
+    api_base: ""
+    model_name: ""
+    # 支持的参数（示例，以实际 API 文档为准）
+    supported_parameters:
+      - prompt
+      - negative_prompt
+      - duration
+      - aspect_ratio
+      - cfg_scale
+      - seed
+      - motion_strength
+
+  jimeng:
+    name: 即梦 / Seedance
+    type: jimeng
+    description: 通过火山方舟官方 Seedance API 自动生成视频
+    enabled: true
+    api_base: "https://ark.cn-beijing.volces.com/api/v3"
+    model_name: ""
+    supported_parameters:
+      - prompt
+      - negative_prompt
+      - duration
+      - aspect_ratio
+      - seed
+
+  mock:
+    name: Mock
+    type: mock
+    description: 测试用模拟生成器
+    enabled: true
+    default_seed: 42

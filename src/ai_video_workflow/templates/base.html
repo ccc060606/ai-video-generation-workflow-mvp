@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}AI 短视频工作流{% endblock %}</title>
+<link rel="stylesheet" href="/static/css/app.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<nav>
+  <a href="/" class="logo">🎬 AI Video</a>
+  <a href="/storyboard" id="nav-storyboard">分镜生成</a>
+  <a href="/risk" id="nav-risk">风险检查</a>
+  <a href="/settings" id="nav-settings">⚙️ 设置</a>
+  <span id="navProduct" style="margin-left:auto;font-size:0.75rem;color:var(--c-accent);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+</nav>
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<script>
+// 高亮当前页
+const path = window.location.pathname;
+document.querySelectorAll('nav a').forEach(a => {
+  if (a.getAttribute('href') === path) a.classList.add('active');
+});
+// 显示当前产品
+fetch('/api/product/current').then(r=>r.json()).then(d => {
+  if (d.product && d.product.product_name) {
+    document.getElementById('navProduct').textContent = '📌 ' + d.product.product_name;
+  }
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

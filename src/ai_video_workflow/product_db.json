@@ -1,0 +1,172 @@
+{
+  "categories": {
+    "护肤品": {
+      "icon": "🧴",
+      "products": [
+        {
+          "name": "谷雨淡斑瓶精华", "brand": "谷雨", "category": "护肤品",
+          "tags": "精华,淡斑,美白,国货,提亮,祛斑,光甘草定",
+          "description": "白色不透明按压瓶，金色泵头，白色乳液质地，简约圆柱瓶身设计",
+          "target_audience": "25-40岁女性,有斑人群,美白需求者,熬夜党",
+          "selling_points": "淡斑美白,抑制黑色素沉积,温和不刺激,提亮肤色,光甘草定成分",
+          "brand_keywords": "东方草本,温和有效,科技护肤,美白淡斑,国货之光",
+          "brand_colors": "#F5F0E8,#C9A96E,#D4C5A0",
+          "visual_style": "高级感,柔和,东方美学,极简",
+          "platform": "douyin",
+          "forbidden": "医疗场景,治疗承诺,祛斑药妆,临床验证",
+          "disclaimer": "实际效果因人而异",
+          "risks": "根治,永久,100%有效,特效,药妆"
+        },
+        {
+          "name": "珀莱雅双抗精华", "brand": "珀莱雅", "category": "护肤品",
+          "tags": "精华,精华液,抗老,抗氧化,国货,平价,熬夜,提亮",
+          "description": "双抗精华液，橙色渐变玻璃瓶，滴管设计，淡橘色液体",
+          "target_audience": "20-35岁女性,熬夜党,初老肌肤",
+          "selling_points": "抗糖抗氧化,提亮肤色,改善暗沉,轻盈不粘腻",
+          "brand_keywords": "科学护肤,年轻,活力,透明",
+          "brand_colors": "#FF6B35,#FF8C42",
+          "visual_style": "科技感,活力,透明质感",
+          "platform": "douyin",
+          "forbidden": "医疗场景,治疗承诺,药妆",
+          "disclaimer": "实际效果因人而异",
+          "risks": "根治,永久,100%有效,特效"
+        },
+        {
+          "name": "雅诗兰黛小棕瓶", "brand": "雅诗兰黛", "category": "护肤品",
+          "tags": "精华,精华液,眼霜,修护,抗老,贵妇,大牌,夜间",
+          "description": "棕色渐变玻璃瓶，金色滴管，淡棕色精华液，经典方瓶设计",
+          "target_audience": "25-45岁女性,都市白领,护肤爱好者",
+          "selling_points": "夜间修护,淡化细纹,提亮肤色,滋润保湿",
+          "brand_keywords": "奢华,经典,专业,信赖",
+          "brand_colors": "#4A2C2A,#C9A96E",
+          "visual_style": "高级感,奢华,暖色调",
+          "platform": "douyin",
+          "forbidden": "医疗场景,治疗承诺",
+          "disclaimer": "实际效果因人而异",
+          "risks": "根治,永久,100%有效"
+        },
+        {
+          "name": "兰蔻小黑瓶", "brand": "兰蔻", "category": "护肤品",
+          "tags": "精华,精华液,肌底液,修护,贵妇,大牌,法式",
+          "description": "黑色渐变玻璃瓶，银色滴管，白色精华乳，简约圆柱设计",
+          "target_audience": "25-40岁女性,注重保养,高消费人群",
+          "selling_points": "肌底修护,强韧屏障,细腻肤质,促进吸收",
+          "brand_keywords": "法式优雅,专业,高效,精致",
+          "brand_colors": "#1A1A1A,#C0C0C0",
+          "visual_style": "高级感,极简,法式优雅",
+          "platform": "douyin",
+          "forbidden": "医疗场景,治疗承诺",
+          "disclaimer": "实际效果因人而异",
+          "risks": "根治,永久,特效"
+        },
+        {
+          "name": "花西子空气蜜粉", "brand": "花西子", "category": "护肤品",
+          "tags": "蜜粉,散粉,定妆,国风,国货,美妆,控油",
+          "description": "东方雕花圆形粉盒，淡粉色蜜粉，精致古风外壳设计",
+          "target_audience": "18-30岁女性,国风爱好者,学生党",
+          "selling_points": "轻薄透气,控油定妆,隐形毛孔,东方美学设计",
+          "brand_keywords": "东方美学,国风,精致,轻盈",
+          "brand_colors": "#D4A0A0,#F5E6E0",
+          "visual_style": "东方美学,国风,柔美,精致",
+          "platform": "xiaohongshu",
+          "forbidden": "医疗场景,治疗承诺",
+          "disclaimer": "实际效果因人而异",
+          "risks": "根治,永久"
+        },
+        {
+          "name": "薇诺娜舒敏特护霜", "brand": "薇诺娜", "category": "护肤品",
+          "tags": "面霜,敏感肌,修护,医用,国货,皮肤科,保湿",
+          "description": "白色管状包装，蓝绿色品牌标识，白色乳霜质地",
+          "target_audience": "敏感肌人群,20-40岁女性,皮肤科推荐",
+          "selling_points": "舒敏修护,皮肤屏障,温和不刺激,医院推荐",
+          "brand_keywords": "专业,温和,医学背景,信赖",
+          "brand_colors": "#00897B,#FFFFFF",
+          "visual_style": "专业感,温和,极简,医学风",
+          "platform": "douyin",
+          "forbidden": "医疗场景,治疗承诺,药妆宣称",
+          "disclaimer": "实际效果因人而异，请遵医嘱",
+          "risks": "治疗,根治,永久,临床验证"
+        }
+      ]
+    },
+    "数码产品": {
+      "icon": "📱",
+      "products": [
+        {
+          "name": "AirPods Pro 2", "brand": "Apple", "category": "数码产品",
+          "tags": "耳机,无线,降噪,苹果,蓝牙,通勤,音乐",
+          "description": "白色无线耳机，椭圆形充电盒，硅胶耳塞，简约设计",
+          "target_audience": "18-40岁,音乐爱好者,通勤族,苹果用户",
+          "selling_points": "主动降噪,空间音频,通透模式,自适应均衡",
+          "brand_keywords": "简约,创新,高端,无缝体验",
+          "brand_colors": "#FFFFFF,#F5F5F7",
+          "visual_style": "极简,科技感,高级感,苹果风格",
+          "platform": "douyin",
+          "forbidden": "虚假宣传,医疗用途",
+          "disclaimer": "实际体验因使用环境而异",
+          "risks": "最好,第一,唯一"
+        },
+        {
+          "name": "华为Mate 60 Pro", "brand": "华为", "category": "数码产品",
+          "tags": "手机,5G,拍照,卫星,国产,高端,商务",
+          "description": "双拼色后盖设计，圆形摄像头模组，曲面屏，金属中框",
+          "target_audience": "25-50岁,商务人士,摄影爱好者,科技迷",
+          "selling_points": "卫星通话,超强影像,昆仑玻璃,鸿蒙系统",
+          "brand_keywords": "创新,品质,科技,国货骄傲",
+          "brand_colors": "#1A1A1A,#C9A96E",
+          "visual_style": "科技感,高端,硬朗,质感",
+          "platform": "bilibili",
+          "forbidden": "虚假参数,恶意对比",
+          "disclaimer": "实际体验因使用环境而异",
+          "risks": "第一,唯一,全球首创"
+        }
+      ]
+    },
+    "食品饮料": {
+      "icon": "🍵",
+      "products": [
+        {
+          "name": "三顿半超即溶咖啡", "brand": "三顿半", "category": "食品饮料",
+          "tags": "咖啡,即溶,精品,速溶,冷萃,设计感",
+          "description": "迷你彩色塑料杯包装，数字编号1-6代表烘焙度，即溶咖啡粉",
+          "target_audience": "20-35岁,咖啡爱好者,上班族,设计爱好者",
+          "selling_points": "3秒速溶,冷热皆可,精品咖啡品质,环保包装",
+          "brand_keywords": "精品,设计,年轻,品质生活",
+          "brand_colors": "#2D2D2D,#D4A574",
+          "visual_style": "设计感,极简,生活美学,暖色调",
+          "platform": "xiaohongshu",
+          "forbidden": "医疗功效,虚假产地",
+          "disclaimer": "实际口感因人而异",
+          "risks": "最好,第一,100%"
+        }
+      ]
+    },
+    "服饰": {
+      "icon": "👗",
+      "products": [
+        {
+          "name": "优衣库轻薄羽绒服", "brand": "优衣库", "category": "服饰",
+          "tags": "羽绒服,轻薄,外套,保暖,日系,基础款",
+          "description": "轻薄尼龙面料，纯色设计，可收纳至小袋，多色可选",
+          "target_audience": "20-50岁,注重实用,全年龄段",
+          "selling_points": "轻薄保暖,可收纳便携,防泼水,百搭基础款",
+          "brand_keywords": "简约,舒适,实用,日系",
+          "brand_colors": "#C41E3A,#1A1A1A",
+          "visual_style": "日系简约,实用主义,生活感",
+          "platform": "douyin",
+          "forbidden": "虚假材质,虚假保暖",
+          "disclaimer": "实际穿着效果因体型而异",
+          "risks": "最好,第一,绝对"
+        }
+      ]
+    }
+  },
+  "quick_style_templates": [
+    {"name": "高级感+极简", "styles": "高级感,极简", "desc": "护肤/美妆/奢侈品"},
+    {"name": "动态运镜+科技感", "styles": "动态运镜,科技感", "desc": "数码/3C/智能产品"},
+    {"name": "温暖+自然", "styles": "温暖,自然", "desc": "食品/家居/母婴"},
+    {"name": "活力+年轻", "styles": "活力,极简", "desc": "潮牌/运动/快消品"},
+    {"name": "奢华+高级感", "styles": "奢华,高级感", "desc": "珠宝/腕表/高端美妆"},
+    {"name": "国风+东方美学", "styles": "东方美学,柔和", "desc": "国货/文创/茶品类"}
+  ]
+}

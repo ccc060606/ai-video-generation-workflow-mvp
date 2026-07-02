@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}AI 短视频提示词工作流{% endblock %}
+{% block content %}
+<div class="hero compact-hero">
+  <h1>🎬 AI 短视频提示词工作流</h1>
+  <p>搜索产品 → 自动填表 → 一键生成分镜 & 可灵/即梦提示词 → 评估 → Seedream 参考图预览。省掉 90% 手动步骤。</p>
+</div>
+
+<div class="grid grid-3">
+  <a href="/storyboard" style="text-decoration:none">
+    <div class="card" style="cursor:pointer">
+      <div class="card-header">🔍 搜索 & 分镜生成</div>
+      <p style="color:var(--c-muted);font-size:0.9rem">联网搜索产品信息 → 自动填表 → 5 镜头分镜 + 可灵/即梦提示词 + 图片 Prompt</p>
+    </div>
+  </a>
+  <a href="/risk" style="text-decoration:none">
+    <div class="card" style="cursor:pointer">
+      <div class="card-header">🛡 风险检查</div>
+      <p style="color:var(--c-muted);font-size:0.9rem">检测绝对化用语、医疗承诺、夸大效果等广告风险词</p>
+    </div>
+  </a>
+  <a href="/images" style="text-decoration:none">
+    <div class="card" style="cursor:pointer">
+      <div class="card-header">🎨 参考图预览</div>
+      <p style="color:var(--c-muted);font-size:0.9rem">Seedream 4.5 为每个镜头生成参考图，实时预览</p>
+    </div>
+  </a>
+  <div class="card">
+    <div class="card-header">⚙ 技术栈</div>
+    <p style="color:var(--c-muted);font-size:0.85rem">
+      🤖 AI 智能搜索 + 评估 · 🎨 Seedream 4.5 (参考图) · 📐 可灵/即梦提示词适配器
+    </p>
+    <p style="color:var(--c-yellow);font-size:0.8rem;margin-top:0.75rem">
+      ⚠ 本工具生成提示词和参考图预览，不直接生成视频。请将提示词复制到可灵/即梦等平台手动生成。
+    </p>
+    <p style="color:var(--c-muted);font-size:0.8rem;margin-top:0.5rem">
+      ⚠ 自动评估不替代法务与平台审核
+    </p>
+  </div>
+</div>
+{% endblock %}

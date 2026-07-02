@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}参考图生成 — AI 短视频提示词工作流{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1.5rem">🎨 参考图生成 (Seedream 4.5)</h1>
+
+{% if not seedream_ok %}
+<div class="flash flash-warn" style="margin-bottom:1.5rem">
+  ⚠ Seedream 未配置。请在 <code>.env</code> 中设置 <code>SEEDREAM_MODEL</code> 和 <code>SEEDREAM_API_KEY</code>。
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">输入图片 Prompt</div>
+  <div class="form-group">
+    <label>图片提示词（中文，建议300字以内）</label>
+    <textarea id="imgPrompt" rows="3" placeholder="描述你想要的产品图片...">透明磨砂玻璃瓶精华液，银色滴管，淡金色液体，柔和侧逆光，高级感产品摄影，浅景深，极简风格，竖屏9:16</textarea>
+  </div>
+  <div class="grid grid-2">
+    <div class="form-group">
+      <label>尺寸</label>
+      <select id="imgSize">
+        <option value="1440x2560">1440×2560 (9:16 竖屏)</option>
+        <option value="2560x1440">2560×1440 (16:9 横屏)</option>
+        <option value="1920x1920">1920×1920 (1:1 方形)</option>
+        <option value="2K">2K (2048×2048)</option>
+      </select>
+    </div>
+    <div class="form-group" style="display:flex;align-items:flex-end">
+      <button class="btn" onclick="generateSingle()" id="genBtn" style="width:100%">🎨 生成参考图</button>
+    </div>
+  </div>
+</div>
+
+<div id="loading" style="display:none;text-align:center;padding:2rem"><div class="spinner"></div><p style="color:var(--c-muted);margin-top:0.5rem">Seedream 生成中... (约10-30秒)</p></div>
+
+<div id="result" style="display:none">
+  <div class="card" style="margin-top:1rem">
+    <div class="card-header">生成结果</div>
+    <div style="max-width:400px;margin:0 auto">
+      <img id="resultImg" style="width:100%;border-radius:8px" alt="生成的参考图">
+    </div>
+    <div style="text-align:center;margin-top:0.5rem;font-size:0.85rem;color:var(--c-muted)" id="resultInfo"></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:2rem">
+  <div class="card-header">💡 使用说明</div>
+  <ul style="color:var(--c-muted);font-size:0.9rem;padding-left:1.5rem;line-height:2">
+    <li>输入图片提示词（中文），Seedream 4.5 将生成对应的产品参考图</li>
+    <li>提示词建议包含：主体 + 场景 + 光线 + 构图 + 风格</li>
+    <li>生成时间约 10-30 秒，请耐心等待</li>
+    <li>图片尺寸自动适配竖屏 (9:16) 短视频</li>
+    <li>也可在「<a href="/storyboard" style="color:var(--c-accent)">分镜生成</a>」页面为每个镜头批量生成参考图</li>
+  </ul>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function generateSingle() {
+  const prompt = document.getElementById('imgPrompt').value.trim();
+  if (!prompt) return;
+
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('genBtn').disabled = true;
+
+  const fd = new FormData();
+  fd.set('prompt', prompt);
+  fd.set('shot_index', 99);
+
+  const resp = await fetch('/api/image/generate', {method:'POST', body:fd});
+  const data = await resp.json();
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('genBtn').disabled = false;
+  document.getElementById('result').style.display = 'block';
+
+  if (data.success && data.b64) {
+    document.getElementById('resultImg').src = 'data:image/png;base64,' + data.b64;
+    document.getElementById('resultInfo').textContent = '✅ 生成成功 — Seedream 4.5';
+  } else if (data.success && data.path) {
+    document.getElementById('resultImg').src = '/' + data.path;
+    document.getElementById('resultInfo').textContent = '✅ 已保存: ' + data.path;
+  } else {
+    document.getElementById('resultImg').style.display = 'none';
+    document.getElementById('resultInfo').innerHTML = '<span style="color:var(--c-red)">❌ ' + (data.error || '生成失败') + '</span>';
+    document.getElementById('resultImg').style.display = '';
+  }
+}
+</script>
+{% endblock %}

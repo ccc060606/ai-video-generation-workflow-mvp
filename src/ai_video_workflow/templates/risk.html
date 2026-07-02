@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}风险检查 — AI 短视频工作流{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1.5rem">🛡 风险检查</h1>
+
+<div class="card">
+  <div class="card-header">输入待检查文本</div>
+  <form id="riskForm">
+    <div class="form-group"><textarea name="text" rows="5" placeholder="粘贴提示词、字幕或文案...">本产品可以根治皮肤问题，使用后永久有效，100%有效改善肤质</textarea></div>
+    <button type="submit" class="btn">🛡 检查风险</button>
+  </form>
+</div>
+
+<div id="loading" style="display:none;text-align:center;padding:1rem"><div class="spinner"></div></div>
+
+<div id="results" style="display:none">
+  <div class="card" style="margin-top:1rem">
+    <div class="card-header" id="riskTitle"></div>
+    <div id="riskDetail"></div>
+  </div>
+  <div class="card" id="reviewWarning" style="border-color:var(--c-yellow);display:none">
+    <div class="card-header" style="color:var(--c-yellow)">⚠ 建议人工审核</div>
+    <p style="font-size:0.9rem;color:var(--c-muted)">检测到高风险词，请确保内容符合平台规范。</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('riskForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+
+  const resp = await fetch('/api/risk/check', { method: 'POST', body: new FormData(e.target) });
+  const data = await resp.json();
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+
+  if (data.has_risk) {
+    document.getElementById('riskTitle').innerHTML = `⚠ 检测到 <span style="color:var(--c-red)">${data.total_hits}</span> 个风险项`;
+  } else {
+    document.getElementById('riskTitle').textContent = '✅ 未检测到风险词';
+  }
+
+  let html = '';
+  if (data.high_risk_hits.length) {
+    html += '<div style="margin-bottom:0.5rem"><strong>高风险:</strong></div>';
+    data.high_risk_hits.forEach(h => {
+      html += `<span class="badge badge-red" style="margin:2px">${h.keyword} (${h.category})</span> `;
+    });
+  }
+  if (data.medium_risk_hits.length) {
+    html += '<div style="margin:0.5rem 0"><strong>中风险:</strong></div>';
+    data.medium_risk_hits.forEach(h => {
+      html += `<span class="badge badge-yellow" style="margin:2px">${h.keyword}</span> `;
+    });
+  }
+  document.getElementById('riskDetail').innerHTML = html;
+
+  document.getElementById('reviewWarning').style.display = data.requires_manual_review ? 'block' : 'none';
+  document.getElementById('results').scrollIntoView({behavior:'smooth'});
+});
+</script>
+{% endblock %}

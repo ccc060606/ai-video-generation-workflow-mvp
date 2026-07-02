@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}自动生成视频{% endblock %}
+{% block content %}
+<div class="hero compact-hero">
+  <h1>自动生成视频</h1>
+  <p>通过火山方舟官方 Seedance API 提交任务、轮询状态并展示结果。</p>
+</div>
+
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-header">生成任务</div>
+    <form id="generate-form">
+      <div class="form-group">
+        <label for="prompt">视频提示词</label>
+        <textarea id="prompt" name="prompt" required>透明磨砂玻璃精华瓶立于浅色水面，柔和侧逆光，镜头缓慢推进，水面产生轻微涟漪，高端护肤品广告质感，画面稳定</textarea>
+      </div>
+      <div class="form-group">
+        <label for="negative_prompt">避免内容</label>
+        <textarea id="negative_prompt" name="negative_prompt">瓶身变形，多余瓶子，包装文字变化，画面抖动，人物手部，水印</textarea>
+      </div>
+      <div class="form-group">
+        <label for="image_url">首帧图片URL（可选，必须可公开访问）</label>
+        <input id="image_url" name="image_url" type="url" placeholder="https://example.com/product.png">
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label for="aspect_ratio">画幅</label>
+          <select id="aspect_ratio" name="aspect_ratio">
+            <option value="9:16">9:16 竖屏</option>
+            <option value="16:9">16:9 横屏</option>
+            <option value="1:1">1:1 方形</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="duration">时长</label>
+          <select id="duration" name="duration">
+            <option value="5">5秒</option>
+            <option value="10">10秒</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="model_name">Seedance模型ID</label>
+        <input id="model_name" name="model_name" value="{{ model_name }}" required>
+      </div>
+      <button class="btn" type="submit">提交生成任务</button>
+    </form>
+    <div class="flash flash-warn" style="margin-top:1rem">
+      提交真实任务可能产生火山方舟费用。可灵仍使用提示词导出和人工导入，不冒充官方API。
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">任务状态</div>
+    <div id="empty-state" class="empty-state">提交任务后将在这里显示任务ID、状态和视频。</div>
+    <div id="task-result" hidden>
+      <dl class="result-list">
+        <div><dt>任务ID</dt><dd id="task-id">-</dd></div>
+        <div><dt>状态</dt><dd><span id="task-status" class="badge badge-blue">-</span></dd></div>
+      </dl>
+      <p id="task-error" class="error-text"></p>
+      <video id="video-result" controls playsinline hidden></video>
+      <a id="video-link" class="btn btn-outline" href="#" target="_blank" rel="noopener" hidden>打开视频文件</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const form = document.getElementById('generate-form');
+const result = document.getElementById('task-result');
+const empty = document.getElementById('empty-state');
+let timer = null;
+
+function renderTask(data) {
+  empty.hidden = true;
+  result.hidden = false;
+  document.getElementById('task-id').textContent = data.task_id || '-';
+  const status = document.getElementById('task-status');
+  status.textContent = data.status || '-';
+  status.className = 'badge ' + (data.status === 'completed' ? 'badge-green' : data.status === 'failed' ? 'badge-red' : 'badge-blue');
+  document.getElementById('task-error').textContent = data.error || '';
+  if (data.video_url) {
+    const video = document.getElementById('video-result');
+    video.src = data.video_url;
+    video.hidden = false;
+    const link = document.getElementById('video-link');
+    link.href = data.video_url;
+    link.hidden = false;
+  }
+}
+
+async function poll(taskId) {
+  const response = await fetch(`/api/video/status/${encodeURIComponent(taskId)}`);
+  const data = await response.json();
+  renderTask(data);
+  if (data.status === 'completed' || data.status === 'failed') clearInterval(timer);
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (timer) clearInterval(timer);
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = '正在提交...';
+  try {
+    const response = await fetch('/api/video/generate', {method: 'POST', body: new FormData(form)});
+    const data = await response.json();
+    renderTask(data);
+    if (data.task_id && data.status !== 'failed') {
+      timer = setInterval(() => poll(data.task_id), 5000);
+      await poll(data.task_id);
+    }
+  } catch (error) {
+    renderTask({status: 'failed', error: String(error)});
+  } finally {
+    button.disabled = false;
+    button.textContent = '提交生成任务';
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+# 示例产品 Brief — 澄光修护精华
+project_id: serum_demo
+product_name: 澄光修护精华
+category: 护肤品
+product_description: 透明磨砂玻璃瓶，银色滴管，淡金色精华液
+target_audience:
+  - 25-35岁都市女性
+  - 关注熬夜后肤色和保湿体验
+selling_points:
+  - 轻盈易吸收
+  - 使用后肌肤呈现水润光泽
+  - 适合夜间护肤流程
+platform: douyin
+duration_seconds: 15
+aspect_ratio: "9:16"
+visual_style:
+  - 高级感
+  - 极简
+  - 动态运镜
+brand_keywords:
+  - 克制
+  - 科技护肤
+  - 水润
+brand_colors:
+  - "#E9E2D2"
+  - "#C7B9A5"
+required_elements:
+  - 产品瓶身完整展示
+  - 品牌名称
+  - 核心卖点字幕
+forbidden_elements:
+  - 医疗场景
+  - 治疗承诺
+required_disclaimer:
+  - 实际体验因人而异
+risk_keywords:
+  - 根治
+  - 永久
+  - 100%有效
+reference_assets: []
+output_language: zh

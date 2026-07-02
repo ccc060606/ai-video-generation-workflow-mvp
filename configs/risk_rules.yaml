@@ -1,0 +1,85 @@
+# 宣传风险词和规则配置
+
+# 高风险词 — 命中后需要人工审核
+high_risk_keywords:
+  absolute:
+    - 根治
+    - 永久
+    - 100%有效
+    - 绝对
+    - 彻底
+    - 永不
+    - 万无一失
+    - 一劳永逸
+    - 特效
+    - 神效
+    - 奇效
+  medical:
+    - 治疗
+    - 治愈
+    - 疗程
+    - 临床验证
+    - 药妆
+    - 医学证明
+    - 处方
+    - 疾病
+    - 患者
+    - 疗效
+  financial:
+    - 收益
+    - 回报率
+    - 投资
+    - 稳赚
+    - 保本
+    - 年化
+    - 理财
+  exaggerated:
+    - 最好
+    - 第一
+    - 唯一
+    - 独家
+    - 全球首创
+    - 国家级
+    - 国际领先
+    - 顶尖
+
+# 中风险词 — 需要谨慎使用
+medium_risk_keywords:
+  - 立即
+  - 瞬间
+  - 马上
+  - 快速见效
+  - 明显改善
+  - 显著提升
+  - 堪比
+  - 超越
+
+# 平台特定规则
+platform_rules:
+  douyin:
+    required_disclaimers:
+      - 广告标识
+    forbidden_categories:
+      - 医疗
+      - 金融理财产品
+  kuaishou:
+    required_disclaimers:
+      - 广告标识
+    forbidden_categories:
+      - 医疗
+
+# 缺失免责声明检查
+disclaimer_check:
+  enabled: true
+  risk_patterns:
+    - 效果
+    - 前后对比
+    - 改善
+    - 变化
+
+# 品牌一致性检查项
+brand_checks:
+  - brand_name_presence
+  - brand_color_usage
+  - logo_presence
+  - cta_presence

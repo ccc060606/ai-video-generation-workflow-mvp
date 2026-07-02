@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}评估 — AI 短视频工作流{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1.5rem">📊 视频评估</h1>
+
+<div class="card">
+  <div class="card-header">评估参数</div>
+  <form id="evalForm">
+    <div class="grid grid-2">
+      <div class="form-group"><label>产品名称</label><input name="product_name" value="澄光修护精华"></div>
+      <div class="form-group"><label>品牌关键词</label><input name="brand_keywords" value="克制,科技护肤,水润"></div>
+      <div class="form-group"><label>核心卖点</label><input name="selling_points" value="轻盈易吸收,使用后肌肤呈现水润光泽,适合夜间护肤流程"></div>
+      <div class="form-group"><label>品牌色</label><input name="brand_colors" value="#E9E2D2,#C7B9A5"></div>
+      <div class="form-group"><label>必选元素</label><input name="required_elements" value="产品瓶身完整展示,品牌名称,核心卖点字幕"></div>
+      <div class="form-group"><label>免责声明（逗号分隔）</label><input name="required_disclaimer" value="实际体验因人而异"></div>
+      <div class="form-group"><label>产品外观描述</label><textarea name="product_description">透明磨砂玻璃瓶，银色滴管，淡金色精华液</textarea></div>
+      <div class="form-group"><label>视觉风格</label><input name="visual_style" value="高级感,极简,动态运镜"></div>
+    </div>
+    <button type="submit" class="btn">📊 执行评估</button>
+  </form>
+</div>
+
+<div id="loading" style="display:none;text-align:center;padding:2rem"><div class="spinner"></div><p style="color:var(--c-muted);margin-top:0.5rem">评估中...</p></div>
+
+<div id="evalResult" style="display:none">
+  <div class="card" style="margin-top:1rem">
+    <div class="card-header">总分 <span id="evalScore" style="color:var(--c-accent);float:right"></span></div>
+    <div class="grid grid-5" id="evalDims"></div>
+  </div>
+  <div id="evalDetails"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('evalForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('evalResult').style.display = 'none';
+
+  const fd = new FormData(e.target);
+  const resp = await fetch('/api/evaluate', { method: 'POST', body: fd });
+  const data = await resp.json();
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('evalResult').style.display = 'block';
+
+  document.getElementById('evalScore').textContent = data.total_score.toFixed(1) + ' / 100';
+  if (data.requires_review) {
+    document.getElementById('evalScore').textContent += ' ⚠ 需人工审核';
+  }
+
+  let dimsHtml = '';
+  data.dimensions.forEach(d => {
+    const cls = d.score >= 80 ? 'score-high' : d.score >= 60 ? 'score-mid' : 'score-low';
+    dimsHtml += `<div style="text-align:center"><div class="score-circle ${cls}">${d.score.toFixed(0)}</div><div style="font-size:0.8rem;color:var(--c-muted)">${d.name}</div></div>`;
+  });
+  document.getElementById('evalDims').innerHTML = dimsHtml;
+
+  let detailsHtml = '';
+  data.dimensions.forEach(d => {
+    detailsHtml += `<div class="card">
+      <div class="card-header">${d.name}: ${d.score.toFixed(0)}分</div>
+      <div class="progress-bar" style="margin:0.5rem 0"><div class="progress-fill" style="width:${d.score}%;background:${d.score>=80?'var(--c-green)':d.score>=60?'var(--c-yellow)':'var(--c-red)'}"></div></div>
+      ${d.evidence.map(e => `<div class="badge badge-green" style="margin:2px">✓ ${e}</div>`).join(' ')}
+      ${d.problems.map(p => `<div class="badge badge-red" style="margin:2px">✗ ${p}</div>`).join(' ')}
+      ${d.suggestions.map(s => `<div class="badge badge-blue" style="margin:2px">→ ${s}</div>`).join(' ')}
+    </div>`;
+  });
+  document.getElementById('evalDetails').innerHTML = detailsHtml;
+  document.getElementById('evalResult').scrollIntoView({behavior:'smooth'});
+});
+</script>
+{% endblock %}

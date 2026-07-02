@@ -1,0 +1,81 @@
+# 风格关键词到结构化参数的映射表
+# 添加新风格：在此文件中追加即可，无需修改代码
+
+styles:
+  高级感:
+    shot_sizes:
+      - 特写
+      - 中近景
+    lens_mm:
+      - 50
+      - 85
+    lighting: 柔和侧逆光、轮廓光
+    depth_of_field: 浅景深
+    composition: 留白、中心构图、黄金分割
+    color_palette: 低饱和、品牌主色点缀
+    texture: 真实、细腻、高光受控
+    rhythm: 克制、稳定
+
+  极简:
+    shot_sizes:
+      - 中景
+      - 全景
+    lighting: 均匀柔光
+    depth_of_field: 中等景深
+    composition: 大量留白、对称构图、单点聚焦
+    color_palette: 单色或双色、低对比
+    texture: 干净、平滑
+    rhythm: 缓慢、有序
+
+  动态运镜:
+    movement_types:
+      - 横移
+      - 推进
+      - 拉远
+      - 升降
+      - 环绕
+      - 跟随
+    direction: 左到右
+    speed: medium
+    speed_value: 0.5
+    stabilization: smooth
+    easing: ease-in-out
+
+  柔和:
+    lighting: 柔光、散射光
+    color_palette: 暖色调、低对比
+    depth_of_field: 适中
+    rhythm: 缓慢
+    texture: 柔软、半透明
+
+  科技感:
+    color_palette: 冷色调、蓝白、金属色
+    lighting: 冷光、蓝色补光
+    composition: 几何构图、线条引导
+    texture: 金属、磨砂、发光
+    rhythm: 干脆、利落
+
+  温暖:
+    color_palette: 暖色调、金色、米色
+    lighting: 暖光、金色光线
+    texture: 柔软、自然
+
+  活力:
+    rhythm: 快速
+    color_palette: 高饱和、明亮
+    movement_speed: fast
+    speed_value: 0.8
+    easing: ease-out
+
+  自然:
+    lighting: 自然光
+    color_palette: 中性色调、大地色
+    depth_of_field: 中等景深
+    texture: 自然材质
+
+  奢华:
+    lighting: 侧光、金色光晕
+    color_palette: 金色、黑色、深色调
+    composition: 中心构图
+    texture: 光滑、反光、金属光泽
+    depth_of_field: 极浅景深
